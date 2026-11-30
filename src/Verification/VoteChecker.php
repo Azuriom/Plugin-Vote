@@ -128,10 +128,12 @@ class VoteChecker
             ->requireKey('api_key')
             ->verifyByValue(1));
 
-        $this->register(VoteVerifier::for('serveur-prive.net')
-            ->setApiUrl('https://serveur-prive.net/api/v1/servers/{server}/votes/{ip}')
-            ->requireKey('api_key')
-            ->verifyByJson('success', true));
+        foreach (['serveur-prive.net', 'private-server.net'] as $domain) {
+            $this->register(VoteVerifier::for($domain)
+                ->setApiUrl("https://{$domain}/api/v2/servers/{server}/votes/{ip}")
+                ->requireKey('api_key')
+                ->verifyByCallback(fn (Response $response) => $response->ok() && is_int($response->json('vote.voted_at'))));
+        }
 
         $this->register(VoteVerifier::for('serveurly.com')
             ->setApiUrl('https://serveurly.com/api/v1/votes/check?token={server}&username={name}&ip={ip}')
