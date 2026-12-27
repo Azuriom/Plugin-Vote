@@ -190,6 +190,11 @@ class VoteChecker
                 return false;
             }));
 
+        $this->register(VoteVerifier::for('minecraft-stats.com')
+            ->setApiUrl('https://api.minecraft-stats.com/api/v1/servers/{server}/votes/check?ip={ip}&username={name}')
+            ->retrieveKeyByRegex('/^minecraft-stats\.com\/(?:[a-z]{2}\/)?servers\/(\d+)/')
+            ->verifyByJson('voted', true));
+
         $this->register(VoteVerifier::for('topg.org')
             ->retrieveKeyByCallback(fn () => '') // No key required
             ->verifyByPingback(function (Request $request) {
